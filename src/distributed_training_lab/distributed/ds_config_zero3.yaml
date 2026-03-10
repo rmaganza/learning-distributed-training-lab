@@ -1,0 +1,43 @@
+# ZeRO-3: Partitions optimizer states, gradients, AND parameters.
+# Max memory savings; params are all-gathered on demand during forward/backward.
+
+train_batch_size: auto
+train_micro_batch_size_per_gpu: auto
+gradient_accumulation_steps: auto
+
+optimizer:
+  # DeepSpeed creates and manages the optimizer; all optimizer state is partitioned
+  type: AdamW
+  params:
+    lr: 1.0e-4
+    betas: [0.9, 0.999]
+    eps: 1.0e-8
+    weight_decay: 0.01
+
+fp16:
+  # Mixed precision: fp16 compute, dynamic loss scaling
+  enabled: true
+  loss_scale: 0
+  initial_scale_power: 16
+  loss_scale_window: 1000
+  hysteresis: 2
+  min_loss_scale: 1
+
+zero_optimization:
+  # stage 3 = partition optimizer + gradients + parameters
+  stage: 3
+  offload_optimizer:
+    # none = keep on GPU; use device: cpu for extra memory savings (slower)
+    device: none
+  overlap_comm: true
+  contiguous_gradients: true
+  sub_group_size: 1.0e9
+  reduce_bucket_size: auto
+  # Prefetch params for next layer while computing current
+  stage3_prefetch_bucket_size: 5.0e8
+  # Keep params alive if used within this many ops (reduces re-gather)
+  stage3_param_persistence_threshold: 1.0e6
+  stage3_max_live_parameters: 1.0e9
+  stage3_max_reuse_distance: 1.0e9
+  # Gather full fp16 weights when saving checkpoint
+  stage3_gather_16bit_weights_on_model_save: true

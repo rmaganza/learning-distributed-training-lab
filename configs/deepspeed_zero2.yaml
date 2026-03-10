@@ -1,0 +1,26 @@
+# DeepSpeed ZeRO-2 training configuration
+# ZeRO-2: partitions optimizer states and gradients across GPUs
+
+model:
+  vocab_size: 50257
+  d_model: 256
+  n_heads: 8
+  n_layers: 6
+  d_ff: 1024
+  max_seq_len: 512
+  dropout: 0.1
+
+training:
+  batch_size: 8
+  seq_len: 128
+  max_steps: 100
+  lr: 1e-4
+  weight_decay: 0.01
+  num_batches: 1000
+  log_interval: 10
+
+strategy:
+  zero_stage: 2
+  # DeepSpeed config path (optional; uses built-in ds_config_zero2.yaml if not set)
+  ds_config_path: null
+  fp16: true

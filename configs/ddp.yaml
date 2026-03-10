@@ -1,0 +1,24 @@
+# Distributed Data Parallel (DDP) training configuration
+
+model:
+  vocab_size: 50257
+  d_model: 256
+  n_heads: 8
+  n_layers: 6
+  d_ff: 1024
+  max_seq_len: 512
+  dropout: 0.1
+
+training:
+  batch_size: 8
+  seq_len: 128
+  max_steps: 100
+  lr: 3e-4
+  weight_decay: 0.01
+  num_batches: 1000
+  log_interval: 10
+
+strategy:
+  # DDP-specific: per-GPU batch size (batch_size is per device)
+  use_distributed_sampler: false  # synthetic data uses rank offset
+  backend: "nccl"  # or "gloo" for CPU-only

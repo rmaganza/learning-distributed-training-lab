@@ -1,0 +1,25 @@
+# Fully Sharded Data Parallel (FSDP) training configuration
+
+model:
+  vocab_size: 50257
+  d_model: 256
+  n_heads: 8
+  n_layers: 6
+  d_ff: 1024
+  max_seq_len: 512
+  dropout: 0.1
+
+training:
+  batch_size: 8
+  seq_len: 128
+  max_steps: 100
+  lr: 1e-4
+  weight_decay: 0.01
+  num_batches: 1000
+  log_interval: 10
+
+strategy:
+  # FSDP-specific options
+  use_mixed_precision: true
+  sharding_strategy: "FULL_SHARD"  # FULL_SHARD, SHARD_GRAD_OP, NO_SHARD
+  # TransformerBlock is auto-wrapped by default
